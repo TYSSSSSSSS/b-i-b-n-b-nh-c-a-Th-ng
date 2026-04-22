@@ -1,147 +1,108 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giỏ hàng - TYS FOOD</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafe; }
-        
-        /* Navbar Options */
-        .navbar-custom { background-color: #0d1b2a; padding: 15px 0; }
-        .navbar-custom .navbar-brand { color: #fff; font-size: 24px; font-weight: bold; display: flex; align-items: center; letter-spacing: 1px; }
-        .navbar-custom .navbar-brand i { color: #00e676; font-size: 30px; margin-right: 10px; }
-        .navbar-custom .nav-link { color: #fff; font-size: 14px; text-transform: uppercase; margin: 0 10px; font-weight: 500; letter-spacing: 0.5px;}
-        .navbar-custom .nav-link:hover { color: #00e676; }
-        
-        .cart-wrapper { margin-top: 50px; background: #fff; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.06); }
-        .table { margin-bottom: 0; }
-        .table thead th { border-bottom: 2px solid #00e676; color: #0d1b2a; text-transform: uppercase; font-weight: 800; font-size: 14px; padding-bottom: 15px; border-top: none;}
-        .table td { vertical-align: middle; padding: 20px 10px; font-size: 15px; }
-        .table tbody tr { transition: 0.3s; }
-        .table tbody tr:hover { background-color: #f9fbfd; }
-        
-        .product-img { width: 90px; height: 90px; object-fit: contain; border-radius: 12px; border: 1px solid #f0f0f0; padding: 10px; background: #fff;}
-        
-        .cart-total { font-size: 32px; font-weight: 900; color: #00c853; letter-spacing: -0.5px; }
-        .btn-checkout { background: linear-gradient(135deg, #00e676, #00b248); color: #fff; font-weight: 700; padding: 15px 40px; border-radius: 30px; border: none; box-shadow: 0 5px 15px rgba(0,230,118,0.3); transition: 0.3s; font-size: 16px;}
-        .btn-checkout:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,230,118,0.5); color: #fff;}
-        .btn-clear { border-radius: 30px; font-weight: 700; border: 2px solid #ccc; padding: 10px 25px; transition: 0.3s;}
-        .btn-clear:hover { background: #f0f0f0; border-color: #bbb; }
-        
-        .btn-outline-success { border-width: 2px; font-weight: 700; padding: 10px 25px; }
-        .qty-input-cart { width: 70px !important; text-align: center; border-radius: 8px; font-weight: 700; border: 1px solid #ddd; }
-        .qty-input-cart:focus { border-color: #00e676; box-shadow: 0 0 0 0.2rem rgba(0, 230, 118, 0.25); }
-    </style>
-</head>
-<body>
+@extends('cakeshop.layouts.master')
 
-    <!-- Header -->
-    <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container">
-            <a class="navbar-brand" href="{{ route('foods.index') }}"><i class="fa fa-leaf"></i> TYS FOOD</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
-            </button>
-            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                <ul class="navbar-nav align-items-center">
-                    <li class="nav-item"><a class="nav-link" href="#">Trang chủ</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('foods.index') }}">Sản phẩm</a></li>
-                    <li class="nav-item ms-3">
-                        <a class="nav-link active" href="{{ route('cart.index') }}">
-                            <i class="fas fa-shopping-cart fa-lg"></i>
-                            <span class="badge bg-danger rounded-pill">
-                                {{ session('cart') ? array_sum(array_column(session('cart'), 'quantity')) : 0 }}
-                            </span>
-                        </a>
-                    </li>
-                </ul>
+@section('content')
+<div class="inner-header">
+    <div class="container">
+        <div class="pull-left">
+            <h6 class="inner-title">Giỏ hàng</h6>
+        </div>
+        <div class="pull-right">
+            <div class="beta-breadcrumb font-large">
+                <a href="/">Trang chủ</a> / <span>Giỏ hàng</span>
             </div>
         </div>
-    </nav>
-
-    <div class="container mb-5">
-        <div class="cart-wrapper">
-            <h2 class="mb-4 fw-bold" style="color: #0d1b2a; letter-spacing: -0.5px;"><i class="fa fa-shopping-bag text-success"></i> Giỏ Hàng Của Bạn</h2>
-
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show" style="border-radius: 12px; font-weight: 500;">
-                    <i class="fa fa-check-circle me-1"></i> {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
-            @if(!empty($cart) && count($cart) > 0)
-                <div class="table-responsive">
-                    <table class="table align-middle">
-                        <thead>
-                            <tr>
-                                <th>Sản phẩm</th>
-                                <th>Tên món</th>
-                                <th>Đơn giá</th>
-                                <th>Số lượng</th>
-                                <th>Thành tiền</th>
-                                <th>Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @php $total = 0; @endphp
-                            @foreach($cart as $id => $details)
-                                @php $total += $details['price'] * $details['quantity'] @endphp
-                                <tr>
-                                    <td><img src="{{ $details['image'] }}" class="product-img" alt="{{ $details['name'] }}"></td>
-                                    <td class="fw-bold text-dark" style="font-size: 16px;">{{ $details['name'] }}</td>
-                                    <td class="text-success fw-bold">{{ number_format($details['price'], 0, ',', '.') }}đ</td>
-                                    <td>
-                                        <form action="{{ route('cart.update', $id) }}" method="POST" class="d-flex align-items-center">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="number" name="quantity" value="{{ $details['quantity'] }}" min="1" class="form-control qty-input-cart" onchange="this.form.submit()">
-                                        </form>
-                                    </td>
-                                    <td class="text-danger fw-bold fs-5">{{ number_format($details['price'] * $details['quantity'], 0, ',', '.') }}đ</td>
-                                    <td>
-                                        <form action="{{ route('cart.remove', $id) }}" method="POST">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Xóa"><i class="fa fa-times"></i></button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
-                    <div>
-                        <form action="{{ route('cart.clear') }}" method="POST" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-secondary btn-clear" onclick="return confirm('Bạn muốn xóa toàn bộ giỏ hàng?');">
-                                <i class="fa fa-trash"></i> Xóa tất cả
-                            </button>
-                        </form>
-                        <a href="{{ route('foods.index') }}" class="btn btn-outline-success ms-2 rounded-pill"><i class="fa fa-arrow-left"></i> Tiếp tục mua hàng</a>
-                    </div>
-                    <div class="text-end">
-                        <span class="text-muted fs-5">Tổng Thanh Toán:</span>
-                        <div class="cart-total">{{ number_format($total, 0, ',', '.') }}đ</div>
-                        <a href="{{ route('checkout.index') }}" class="btn btn-checkout mt-2"><i class="fa fa-credit-card"></i> TIẾN HÀNH ĐẶT HÀNG</a>
-                    </div>
-                </div>
-            @else
-                <div class="text-center py-5">
-                    <i class="fa fa-shopping-cart fa-4x text-muted mb-3"></i>
-                    <h4 class="text-muted">Giỏ hàng của bạn đang trống</h4>
-                    <a href="{{ route('foods.index') }}" class="btn btn-outline-success rounded-pill mt-3"><i class="fa fa-arrow-left"></i> Quay lại mua sắm</a>
-                </div>
-            @endif
-        </div>
+        <div class="clearfix"></div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<div class="container">
+    <div id="content">
+        @if(session('cart') && count(session('cart')) > 0)
+        <div class="table-responsive">
+            <table class="shop_table beta-shopping-cart-table" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th class="product-name">Sản phẩm</th>
+                        <th class="product-price">Giá</th>
+                        <th class="product-quantity">Số lượng</th>
+                        <th class="product-subtotal">Tổng</th>
+                        <th class="product-remove">Xoá</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @php $totalPrice = 0; @endphp
+                    @foreach(session('cart') as $id => $details)
+                    @php 
+                        $subtotal = $details['price'] * $details['quantity'];
+                        $totalPrice += $subtotal;
+                    @endphp
+                    <tr class="cart_item">
+                        <td class="product-name">
+                            <div class="media">
+                                <img class="pull-left" src="{{ asset($details['image']) }}" alt="" style="width: 80px; height: 80px; object-fit: cover;">
+                                <div class="media-body" style="padding-top:20px;">
+                                    <p class="font-large table-title">{{ $details['name'] }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="product-price">
+                            <span class="amount">{{ number_format($details['price']) }}đ</span>
+                        </td>
+                        <td class="product-quantity">
+                            <form action="{{ route('cart.update', $id) }}" method="GET">
+                                <div class="input-group" style="width: 120px;">
+                                  <input type="number"name="quantity" value="{{ $details['quantity'] }}" min="1" class="form-control text-center" style="height:34px;">
+                                  <span class="input-group-btn">
+                                    <button class="btn btn-default" type="submit" style="height:34px; padding: 6px 12px;"><i class="fa fa-refresh"></i></button>
+                                  </span>
+                                </div>
+                            </form>
+                        </td>
+                        <td class="product-subtotal">
+                            <span class="amount">{{ number_format($subtotal) }}đ</span>
+                        </td>
+                        <td class="product-remove">
+                            <a href="{{ route('cart.remove', $id) }}" class="remove" title="Xóa bỏ"><i class="fa fa-trash-o" style="font-size:24px; color:red"></i></a>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cart-collaterals">
+            <div class="cart-totals pull-right">
+                <div class="cart-totals-inner">
+                    <h4 class="cart-total-title">Tổng đơn hàng</h4>
+                    
+                    <div class="cart-subtotal">
+                        <p class="pull-left">Tạm tính</p>
+                        <p class="pull-right"><span class="amount">{{ number_format($totalPrice) }}đ</span></p>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="cart-subtotal">
+                        <p class="pull-left">Phí giao hàng</p>
+                        <p class="pull-right">Miễn phí</p>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="cart-total">
+                        <p class="pull-left">Tổng cộng</p>
+                        <p class="pull-right"><span class="amount" style="font-size: 24px; color: red;">{{ number_format($totalPrice) }}đ</span></p>
+                        <div class="clearfix"></div>
+                    </div>
+                </div>
+                <div class="space10">&nbsp;</div>
+                <a href="{{ route('cart.clear') }}" class="beta-btn primary text-center" style="float:left; margin-right: 10px; background-color:#888;">Xoá giỏ hàng</a>
+                <a href="{{ route('checkout.index') }}" class="beta-btn primary text-center">Tiến hành thanh toán <i class="fa fa-chevron-right"></i></a>
+            </div>
+            <div class="clearfix"></div>
+        </div>
+        @else
+        <div class="alert alert-info text-center" style="margin: 50px 0;">
+            <p style="font-size: 18px; margin-bottom: 20px;">Giỏ hàng của bạn đang trống!</p>
+            <a href="/" class="beta-btn primary">Tiếp tục mua hàng <i class="fa fa-chevron-right"></i></a>
+        </div>
+        @endif
+    </div> <!-- #content -->
+</div> <!-- .container -->
+@endsection

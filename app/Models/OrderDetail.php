@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class OrderDetail extends Model
 {
     protected $fillable = [
-        'order_id', 'food_id', 'quantity', 'price'
+        'order_id', 'product_id', 'quantity', 'price'
     ];
 
     public function order()
@@ -15,8 +15,8 @@ class OrderDetail extends Model
         return $this->belongsTo(Order::class);
     }
 
-    public function food()
+    public function product()
     {
-        return $this->belongsTo(Food::class, 'food_id');
+        return $this->belongsTo(Product::class);
     }
 }
