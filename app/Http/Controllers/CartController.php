@@ -7,6 +7,15 @@ use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
+    private function syncCartWithDatabase()
+    {
+        if (auth()->check()) {
+            $user = auth()->user();
+            $user->cart_data = session()->get('cart', []);
+            $user->save();
+        }
+    }
+
     public function index()
     {
         $cart = session()->get('cart', []);
@@ -33,6 +42,7 @@ class CartController extends Controller
         }
 
         session()->put('cart', $cart);
+        $this->syncCartWithDatabase();
         return redirect()->back()->with('success', 'Đã thêm sản phẩm vào giỏ hàng!');
     }
 
@@ -43,6 +53,7 @@ class CartController extends Controller
             if (isset($cart[$id])) {
                 unset($cart[$id]);
                 session()->put('cart', $cart);
+                $this->syncCartWithDatabase();
             }
             return redirect()->back()->with('success', 'Đã xóa sản phẩm khỏi giỏ hàng!');
         }
@@ -54,6 +65,7 @@ class CartController extends Controller
             $cart = session()->get('cart');
             $cart[$id]["quantity"] = $request->quantity;
             session()->put('cart', $cart);
+            $this->syncCartWithDatabase();
             return redirect()->back()->with('success', 'Giỏ hàng đã được cập nhật thành công!');
         }
         return redirect()->back();
@@ -62,6 +74,7 @@ class CartController extends Controller
     public function clear()
     {
         session()->forget('cart');
+        $this->syncCartWithDatabase();
         return redirect()->route('cart.index')->with('success', 'Đã xóa toàn bộ giỏ hàng!');
     }
 
@@ -85,6 +98,7 @@ class CartController extends Controller
         }
 
         session()->put('cart', $cart);
+        $this->syncCartWithDatabase();
         
         return redirect()->route('cart.index');
     }
@@ -119,5 +133,30 @@ class CartController extends Controller
     {
         session()->forget('coupon');
         return redirect()->back()->with('success', 'Đã xóa mã giảm giá.');
+    }
+
+    public function checkoutSelection(Request $request)
+    {
+        $selected_ids = $request->input('selected_items', []);
+        
+        if (empty($selected_ids)) {
+            return redirect()->back()->with('error', 'Vui lòng chọn ít nhất một sản phẩm để thanh toán.');
+        }
+
+        $cart = session()->get('cart', []);
+        $checkout_items = [];
+
+        foreach ($selected_ids as $id) {
+            if (isset($cart[$id])) {
+                $checkout_items[$id] = $cart[$id];
+            }
+        }
+
+        if (empty($checkout_items)) {
+            return redirect()->back()->with('error', 'Sản phẩm đã chọn không hợp lệ hoặc không có trong giỏ hàng.');
+        }
+
+        session()->put('checkout_items', $checkout_items);
+        return redirect()->route('checkout.index');
     }
 }

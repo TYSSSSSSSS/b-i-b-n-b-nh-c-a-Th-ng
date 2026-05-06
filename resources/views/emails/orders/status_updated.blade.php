@@ -8,7 +8,7 @@ Trạng thái đơn hàng **#{{ $order->id }}** của bạn đã được thay �
 @if($order->status == 'đang giao')
 Đơn hàng của bạn đang được vận chuyển. Vui lòng giữ liên lạc để shipper có thể giao hàng cho bạn sớm nhất.
 @elseif($order->status == 'đã giao')
-Đơn hàng đã được giao thành công. Cảm ơn bạn đã mua hàng tại TYS OIL!
+Đơn hàng đã được giao thành công. Cảm ơn bạn đã mua hàng tại TYS Bike!
 @elseif($order->status == 'đã hủy')
 Đơn hàng của bạn đã bị hủy. Nếu có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi.
 @endif

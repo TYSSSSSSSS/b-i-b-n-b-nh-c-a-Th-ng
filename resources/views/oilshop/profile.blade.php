@@ -1,6 +1,6 @@
 @extends('layouts.oilshop')
 
-@section('title', 'Tài khoản của tôi - TYS OIL')
+@section('title', 'Tài khoản của tôi - TYS Bike')
 
 @section('content')
 <div class="container" style="margin-top: 50px; margin-bottom: 80px;">

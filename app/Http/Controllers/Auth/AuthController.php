@@ -25,7 +25,24 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
             
-            if (Auth::user()->is_admin) {
+            // Merge cart
+            $user = Auth::user();
+            $sessionCart = session()->get('cart', []);
+            $dbCart = $user->cart_data ?? [];
+
+            foreach ($sessionCart as $id => $details) {
+                if (isset($dbCart[$id])) {
+                    $dbCart[$id]['quantity'] += $details['quantity'];
+                } else {
+                    $dbCart[$id] = $details;
+                }
+            }
+
+            session()->put('cart', $dbCart);
+            $user->cart_data = $dbCart;
+            $user->save();
+
+            if ($user->is_admin) {
                 return redirect()->intended('/admin')->with('success', 'Chào mừng Admin!');
             }
             
@@ -50,14 +67,24 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'is_admin' => false,
         ]);
 
-        return redirect()->route('login')->with('success', 'Đăng ký thành công. Vui lòng đăng nhập!');
+        try {
+            $sentData = [
+                'title' => 'Chào mừng bạn đến với ' . config('app.name') . '!',
+                'body' => 'Tài khoản của bạn đã được đăng ký thành công. Cảm ơn bạn đã trở thành một phần của chúng tôi!'
+            ];
+            \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\SendMail($sentData));
+        } catch (\Exception $e) {
+            \Log::error("Welcome mail failed: " . $e->getMessage());
+        }
+
+        return redirect()->route('login')->with('success', 'Đăng ký thành công. Vui lòng kiểm tra email và đăng nhập!');
     }
 
     public function logout(Request $request)
@@ -66,5 +93,41 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect('/')->with('success', 'Bạn đã đăng xuất.');
+    }
+
+    public function getInputEmail()
+    {
+        return view('emails.input-email');
+    }
+
+    public function postInputEmail(Request $req)
+    {
+        $email = $req->txtEmail;
+        // validate
+        $req->validate([
+            'txtEmail' => 'required|email'
+        ]);
+
+        // kiểm tra có user có email như vậy không
+        $user = User::where('email', $email)->first();
+
+        if ($user) {
+            $newPassword = \Illuminate\Support\Str::random(8);
+            $user->password = Hash::make($newPassword);
+            $user->save();
+
+            //gửi mật khẩu reset tới email
+            $sentData = [
+                'title' => 'Mật khẩu mới của bạn là:',
+                'body' => $newPassword
+            ];
+            
+            \Illuminate\Support\Facades\Mail::to($email)->send(new \App\Mail\SendMail($sentData));
+            
+            \Illuminate\Support\Facades\Session::flash('success', 'Đã gửi mật khẩu mới vào email của bạn thành công!');
+            return redirect()->route('login'); 
+        } else {
+            return redirect()->route('getInputEmail')->with('message', 'Email của bạn không tồn tại trong hệ thống');
+        }
     }
 }

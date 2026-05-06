@@ -1,6 +1,6 @@
 @extends('layouts.oilshop')
 
-@section('title', 'Chi tiết đơn hàng - TYS OIL')
+@section('title', 'Chi tiết đơn hàng - TYS Bike')
 
 @section('content')
 <div class="container" style="padding-top: 100px; min-height: 80vh;">

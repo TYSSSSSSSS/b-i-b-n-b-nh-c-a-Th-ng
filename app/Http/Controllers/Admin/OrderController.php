@@ -10,9 +10,15 @@ class OrderController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $orders = \App\Models\Order::orderBy('created_at', 'desc')->get();
+        $query = \App\Models\Order::query();
+
+        if ($request->has('status') && $request->status != '') {
+            $query->where('status', $request->status);
+        }
+
+        $orders = $query->orderBy('created_at', 'desc')->get();
         return view('admin.orders.index', compact('orders'));
     }
 
@@ -29,9 +35,23 @@ class OrderController extends Controller
         ]);
 
         $oldStatus = $order->status;
-        $order->update(['status' => $request->status]);
+        $newStatus = $request->status;
 
-        if ($oldStatus != $request->status) {
+        // Định nghĩa các luồng trạng thái cho phép
+        $allowedTransitions = [
+            'mới' => ['mới', 'đang giao', 'đã giao', 'đã hủy'],
+            'đang giao' => ['đang giao', 'đã giao', 'đã hủy'],
+            'đã giao' => ['đã giao'], // Trạng thái cuối, không thể đổi
+            'đã hủy' => ['đã hủy'] // Trạng thái cuối, không thể đổi
+        ];
+
+        if (!in_array($newStatus, $allowedTransitions[$oldStatus])) {
+            return redirect()->back()->with('error', 'Không thể chuyển đơn hàng từ trạng thái "' . $oldStatus . '" sang "' . $newStatus . '".');
+        }
+
+        $order->update(['status' => $newStatus]);
+
+        if ($oldStatus != $newStatus) {
             try {
                 \Illuminate\Support\Facades\Mail::to($order->email)->send(new \App\Mail\OrderStatusUpdated($order));
             } catch (\Exception $e) {

@@ -45,10 +45,16 @@ class ProfileController extends Controller
         return view('oilshop.order_history', compact('orders'));
     }
 
+    public function orderDetail($id)
+    {
+        $order = Order::where('id', $id)->where('user_id', Auth::id())->with('orderDetails.product')->firstOrFail();
+        return view('oilshop.order_detail', compact('order'));
+    }
+
     public function favorites()
     {
         $user = Auth::user();
-        $favorites = $user->favorites()->with('category')->get();
+        $favorites = $user->favorites()->with('product.category')->get();
         return view('oilshop.favorites', compact('favorites'));
     }
 

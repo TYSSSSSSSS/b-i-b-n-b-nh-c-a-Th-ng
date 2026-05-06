@@ -15,10 +15,10 @@ class CheckoutController extends Controller
 {
     public function index()
     {
-        $cart = session()->get('cart', []);
+        $cart = session()->get('checkout_items', []);
         
         if (empty($cart)) {
-            return redirect()->route('home')->with('error', 'Giỏ hàng của bạn đang trống.');
+            return redirect()->route('cart.index')->with('error', 'Vui lòng chọn ít nhất một sản phẩm để thanh toán.');
         }
 
         return view('oilshop.checkout', compact('cart'));
@@ -33,9 +33,9 @@ class CheckoutController extends Controller
             'email' => 'required|email',
         ]);
 
-        $cart = session()->get('cart', []);
+        $cart = session()->get('checkout_items', []);
         if (empty($cart)) {
-            return redirect()->route('home')->with('error', 'Giỏ hàng của bạn đang trống.');
+            return redirect()->route('cart.index')->with('error', 'Vui lòng chọn ít nhất một sản phẩm để thanh toán.');
         }
 
         DB::beginTransaction();
@@ -64,6 +64,32 @@ class CheckoutController extends Controller
             
             $finalAmount = $totalAmount - $discount;
 
+            // Points Redemption Logic
+            $pointsUsed = 0;
+            $pointsDiscount = 0;
+            if (Auth::check() && $request->has('use_points') && $request->use_points > 0) {
+                $user = Auth::user();
+                $pointsToUse = min($request->use_points, $user->loyalty_points);
+                
+                // Max discount from points is 50% of finalAmount
+                $maxPointsDiscount = $finalAmount * 0.5;
+                $potentialDiscount = $pointsToUse * 10; // 1 point = 10 VND
+                
+                if ($potentialDiscount > $maxPointsDiscount) {
+                    $pointsDiscount = $maxPointsDiscount;
+                    $pointsUsed = ceil($pointsDiscount / 10);
+                } else {
+                    $pointsDiscount = $potentialDiscount;
+                    $pointsUsed = $pointsToUse;
+                }
+                
+                $finalAmount -= $pointsDiscount;
+            }
+
+            // Calculate Shipping Fee
+            $shippingFee = ($finalAmount >= 500000) ? 0 : 30000;
+            $finalAmount += $shippingFee;
+
             $order = Order::create([
                 'user_id' => Auth::id(),
                 'customer_name' => $request->customer_name,
@@ -74,7 +100,7 @@ class CheckoutController extends Controller
                 'total_amount' => $finalAmount,
                 'status' => 'mới',
                 'payment_method' => $request->payment_method ?? 'COD',
-                'shipping_fee' => 0,
+                'shipping_fee' => $shippingFee,
                 'coupon_id' => $couponId
             ]);
 
@@ -93,6 +119,23 @@ class CheckoutController extends Controller
                 }
             }
 
+            // Update Loyalty Points
+            if (Auth::check()) {
+                $user = Auth::user();
+                // Deduct points used
+                if ($pointsUsed > 0) {
+                    $user->loyalty_points = $user->loyalty_points - (int)$pointsUsed;
+                }
+                // Earn points: 1000 VND = 1 point
+                $pointsEarned = floor($finalAmount / 1000);
+                $user->loyalty_points = $user->loyalty_points + (int)$pointsEarned;
+                $user->save();
+                
+                // Pass to view
+                $order->points_earned = $pointsEarned;
+                $order->points_used = $pointsUsed;
+            }
+
             DB::commit();
 
             // Send Email
@@ -103,9 +146,26 @@ class CheckoutController extends Controller
                 \Log::error("Mail failed: " . $e->getMessage());
             }
 
-            session()->forget('cart');
+            // Remove purchased items from main cart
+            $mainCart = session()->get('cart', []);
+            foreach ($cart as $id => $details) {
+                if (isset($mainCart[$id])) {
+                    unset($mainCart[$id]);
+                }
+            }
+            session()->put('cart', $mainCart);
+            
+            // Sync with DB if logged in
+            if (Auth::check()) {
+                $user = Auth::user();
+                $user->cart_data = $mainCart;
+                $user->save();
+            }
+
+            // Clear checkout session
+            session()->forget('checkout_items');
             session()->forget('coupon');
-            return view('oilshop.checkout_success', compact('order'))->with('success', 'Đặt hàng thành công!');
+            return view('oilshop.checkout_success', compact('order'))->with('success', 'Đặt hàng thành công! Bạn đã nhận được ' . number_format($pointsEarned ?? 0) . ' điểm tích lũy.');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Đã xảy ra lỗi khi đặt hàng: ' . $e->getMessage());

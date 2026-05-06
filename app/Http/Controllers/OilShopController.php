@@ -112,4 +112,35 @@ class OilShopController extends Controller
             'brands' => $brands
         ]);
     }
+
+    public function category($slug)
+    {
+        $category = Category::where('slug', $slug)->firstOrFail();
+        $products = Product::where('category_id', $category->id)->paginate(12);
+        return view('oilshop.category', compact('category', 'products'));
+    }
+
+    public function about()
+    {
+        return view('oilshop.about');
+    }
+
+    public function contact()
+    {
+        return view('oilshop.contact');
+    }
+
+    public function postContact(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email',
+            'subject' => 'required',
+            'message' => 'required',
+        ]);
+
+        \App\Models\Contact::create($request->all());
+
+        return redirect()->back()->with('success', 'Cảm ơn bạn đã liên hệ. Chúng tôi sẽ phản hồi sớm nhất có thể!');
+    }
 }

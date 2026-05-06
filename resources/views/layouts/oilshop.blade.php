@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'TYS OIL - Motul, Voltronic & More')</title>
+    <title>@yield('title', 'TYS Bike - Phụ tùng xe máy chính hãng')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
-    <link rel="stylesheet" href="{{ asset('assets/css/main.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/main.css') }}?v={{ time() }}">
     @yield('css')
 </head>
 <body>
@@ -17,7 +17,7 @@
         <div class="container">
             <div class="nav-top">
                 <a href="{{ route('home') }}" class="logo">
-                    <h1 style="color: var(--secondary); font-weight: 800; font-size: 24px;">TYS<span>OIL</span></h1>
+                    <h1 style="color: red; font-weight: 800; font-size: 24px;">TYS<span style="color: red;">BIKE</span></h1>
                 </a>
                 
                 <form action="{{ route('home') }}" method="GET" class="search-bar">
@@ -37,6 +37,9 @@
                             <a href="{{ route('profile') }}" style="font-weight: 600;" title="Trang cá nhân">
                                 <i class="fa fa-user-circle"></i> {{ Auth::user()->name }}
                             </a>
+                            <div style="background: var(--primary); color: white; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;">
+                                <i class="fa fa-star"></i> {{ number_format(Auth::user()->loyalty_points) }} điểm
+                            </div>
                             <a href="{{ route('orders.index') }}" style="font-size: 14px; color: var(--text-light);" title="Lịch sử đơn hàng">
                                 <i class="fa fa-receipt"></i> Đơn hàng
                             </a>
@@ -111,8 +114,8 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-col">
-                    <h1 style="color: white; font-weight: 800; font-size: 24px; margin-bottom: 20px;">TYS<span>OIL</span></h1>
-                    <p>Chuyên cung cấp các loại dầu nhớt Motul, Voltronic chính hãng cao cấp.</p>
+                    <h1 style="color: red; font-weight: 800; font-size: 24px; margin-bottom: 20px;">TYS<span style="color: red;">BIKE</span></h1>
+                    <p>Chuyên cung cấp phụ tùng xe máy chính hãng, cao cấp cho mọi dòng xe.</p>
                 </div>
                 <div class="footer-col">
                     <h4>Liên kết</h4>
@@ -137,15 +140,12 @@
                     <p><i class="fa fa-envelope"></i> Ty24092006@gmail.com</p>
                 </div>
             </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 TYS OIL. All rights reserved.</p>
-            </div>
         </div>
     </footer>
 
     <!-- Messenger Chat -->
     <div id="messenger-chat" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
-        <a href="https://m.me/tran.thang.203527" target="_blank" style="background: #0084ff; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-lg); font-size: 24px;">
+        <a href="https://www.facebook.com/tran.thang.203527" target="_blank" style="background: #0084ff; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-lg); font-size: 24px;">
             <i class="fab fa-facebook-messenger"></i>
         </a>
     </div>

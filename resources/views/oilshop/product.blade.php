@@ -1,6 +1,6 @@
 @extends('layouts.oilshop')
 
-@section('title', $product->name . ' - TYS OIL')
+@section('title', $product->name . ' - TYS Bike')
 
 @section('content')
 <div class="container" style="margin-top: 50px;">
@@ -9,45 +9,73 @@
             <img src="{{ $product->image }}" alt="{{ $product->name }}" style="width: 100%; border-radius: 15px; border: 1px solid var(--border);">
         </div>
         <div style="flex: 1;">
-            <div class="product-cat">{{ $product->category->name }}</div>
-            <h1 style="font-size: 2.5rem; font-weight: 800; margin: 10px 0 20px; color: var(--secondary);">{{ $product->name }}</h1>
+            <div class="product-cat" style="color: var(--primary); font-weight: 700;">{{ $product->category->name }}</div>
+            <h1 style="font-size: 2.5rem; font-weight: 800; margin: 10px 0 15px; line-height: 1.2;">{{ $product->name }}</h1>
             
-            <div style="font-size: 28px; font-weight: 800; color: var(--primary); margin-bottom: 25px;">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px;">
+                <div style="font-size: 32px; font-weight: 800; color: var(--primary);">
+                    @if($product->discount_price)
+                        {{ number_format($product->discount_price) }} đ
+                    @else
+                        {{ number_format($product->price) }} đ
+                    @endif
+                </div>
                 @if($product->discount_price)
-                    <span style="text-decoration: line-through; color: var(--text-light); font-size: 18px; margin-right: 15px;">{{ number_format($product->price) }} đ</span>
-                    {{ number_format($product->discount_price) }} đ
-                @else
-                    {{ number_format($product->price) }} đ
+                    <div style="text-decoration: line-through; color: #999; font-size: 18px;">{{ number_format($product->price) }} đ</div>
+                    <div style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 14px;">
+                        -{{ round((($product->price - $product->discount_price) / $product->price) * 100) }}%
+                    </div>
                 @endif
             </div>
 
-            <p style="color: var(--text-light); margin-bottom: 30px; font-size: 1.1rem; line-height: 1.8;">
+            <div style="background: #fff9f9; border: 1px solid #ffebeb; padding: 15px; border-radius: 8px; margin-bottom: 30px;">
+                <div style="font-weight: 700; color: #d0021b; margin-bottom: 10px;"><i class="fa fa-gift"></i> ƯU ĐÃI ĐẶC BIỆT</div>
+                <ul style="font-size: 14px; color: #555; padding-left: 20px; list-style-type: disc;">
+                    <li>Tặng voucher giảm 10% cho lần mua đồ chơi xe tiếp theo.</li>
+                    <li>Miễn phí công lắp đặt tại cửa hàng.</li>
+                    <li>Hỗ trợ trả góp 0% qua thẻ tín dụng.</li>
+                </ul>
+            </div>
+
+            <p style="color: #555; margin-bottom: 30px; font-size: 1rem; line-height: 1.7;">
                 {{ $product->description }}
             </p>
 
-            <div style="margin-bottom: 30px; border-top: 1px solid var(--border); padding-top: 20px;">
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <div style="font-weight: 600;">Số lượng:</div>
-                    <div style="display: flex; border: 1px solid var(--border); border-radius: 5px;">
-                        <button style="padding: 10px 15px; border: none; background: none; cursor: pointer;">-</button>
-                        <input type="number" value="1" style="width: 50px; border: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border); text-align: center; outline: none;">
-                        <button style="padding: 10px 15px; border: none; background: none; cursor: pointer;">+</button>
-                    </div>
+            <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 30px;">
+                <div style="font-weight: 700; font-size: 14px;">SỐ LƯỢNG:</div>
+                <div style="display: flex; align-items: center; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; width: 120px;">
+                    <button id="btn-minus" type="button" style="flex: 1; padding: 8px; border: none; background: #f8f8f8; cursor: pointer; font-weight: bold;">-</button>
+                    <input id="quantity-input" type="number" name="quantity" value="1" min="1" style="width: 40px; border: none; text-align: center; font-weight: 700; outline: none; background: white;">
+                    <button id="btn-plus" type="button" style="flex: 1; padding: 8px; border: none; background: #f8f8f8; cursor: pointer; font-weight: bold;">+</button>
                 </div>
             </div>
 
-            <div style="display: flex; gap: 15px;">
-                <a href="{{ route('cart.add', $product->id) }}" class="btn btn-primary" style="flex: 1; text-align: center; padding: 15px;">
-                    <i class="fa fa-shopping-cart"></i> THÊM VÀO GIỎ HÀNG
+            <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+                <a id="btn-buy-now" href="{{ route('cart.buyNow', $product->id) }}?quantity=1" class="btn btn-primary" style="flex: 2; text-align: center; padding: 18px; font-size: 18px; font-weight: 800; background: #d0021b;">
+                    MUA NGAY <span style="display: block; font-size: 12px; font-weight: 400; opacity: 0.9;">Giao tận nơi hoặc nhận tại cửa hàng</span>
                 </a>
-                <button class="btn" style="background: #f1f5f9; color: var(--text); padding: 15px 20px;">
-                    <i class="fa fa-heart"></i>
-                </button>
+                <a id="btn-add-to-cart" href="{{ route('cart.add', $product->id) }}?quantity=1" class="btn" style="flex: 1; text-align: center; padding: 18px; border: 2px solid #d0021b; color: #d0021b; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <i class="fa fa-cart-plus" style="font-size: 20px;"></i>
+                    <span style="font-size: 12px;">THÊM GIỎ HÀNG</span>
+                </a>
+                <a href="{{ route('favorite.toggle', $product->id) }}" class="btn" style="flex: 0 0 60px; text-align: center; padding: 18px 0; border: 2px solid #cbd5e1; color: {{ (Auth::check() && Auth::user()->favorites->where('product_id', $product->id)->first()) ? '#d0021b' : '#94a3b8' }}; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.3s;" onmouseover="this.style.borderColor='#d0021b'; this.style.color='#d0021b';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='{{ (Auth::check() && Auth::user()->favorites->where('product_id', $product->id)->first()) ? '#d0021b' : '#94a3b8' }}';">
+                    <i class="fa fa-heart" style="font-size: 24px;"></i>
+                </a>
             </div>
 
-            <div style="margin-top: 40px; display: flex; gap: 30px; font-size: 14px; color: var(--text-light);">
-                <div><i class="fa fa-check-circle" style="color: #10b981;"></i> Hàng chính hãng 100%</div>
-                <div><i class="fa fa-truck" style="color: var(--secondary);"></i> Giao hàng toàn quốc</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; background: #f8fafc; border-radius: 8px; border: 1px solid #edf2f7;">
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600;">
+                    <i class="fa fa-shield-alt" style="color: #10b981; font-size: 18px;"></i> Bảo hành chính hãng
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600;">
+                    <i class="fa fa-undo" style="color: #3b82f6; font-size: 18px;"></i> Đổi trả trong 7 ngày
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600;">
+                    <i class="fa fa-truck" style="color: #f59e0b; font-size: 18px;"></i> Giao hàng siêu tốc
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600;">
+                    <i class="fa fa-headset" style="color: #8b5cf6; font-size: 18px;"></i> Hỗ trợ kỹ thuật 24/7
+                </div>
             </div>
         </div>
     </div>
@@ -124,19 +152,71 @@
     <div class="product-grid" style="margin-bottom: 80px;">
         @foreach($related_products as $rel)
         <div class="product-card">
-            <a href="{{ route('product.show', $rel->id) }}">
-                <img src="{{ $rel->image }}" alt="{{ $rel->name }}" class="product-image">
-            </a>
-            <div class="product-cat">{{ $rel->category->name }}</div>
-            <a href="{{ route('product.show', $rel->id) }}">
-                <h3 class="product-name">{{ $rel->name }}</h3>
-            </a>
-            <div class="product-price">{{ number_format($rel->price) }} đ</div>
-            <a href="{{ route('cart.add', $rel->id) }}" class="btn btn-primary" style="width: 100%; margin-top: 15px; text-align: center;">
-                <i class="fa fa-shopping-cart"></i>
-            </a>
+            @if($rel->discount_price)
+                <span class="discount-tag">-{{ round((($rel->price - $rel->discount_price) / $rel->price) * 100) }}%</span>
+            @endif
+            <div class="product-image-wrapper">
+                <a href="{{ route('product.show', $rel->id) }}">
+                    <img src="{{ Str::startsWith($rel->image, 'http') ? $rel->image : asset($rel->image) }}" alt="{{ $rel->name }}" class="product-image">
+                </a>
+            </div>
+            <div class="product-info">
+                <div class="product-cat">{{ $rel->category->name }}</div>
+                <a href="{{ route('product.show', $rel->id) }}">
+                    <h3 class="product-name">{{ $rel->name }}</h3>
+                </a>
+                <div class="product-price-wrapper">
+                    @if($rel->discount_price)
+                        <span class="product-old-price">{{ number_format($rel->price) }} đ</span>
+                        <span class="product-price">{{ number_format($rel->discount_price) }} đ</span>
+                    @else
+                        <span class="product-price">{{ number_format($rel->price) }} đ</span>
+                    @endif
+                </div>
+            </div>
         </div>
         @endforeach
     </div>
 </div>
+@endsection
+
+@section('js')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const qtyInput = document.getElementById('quantity-input');
+        const btnMinus = document.getElementById('btn-minus');
+        const btnPlus = document.getElementById('btn-plus');
+        const btnAdd = document.getElementById('btn-add-to-cart');
+        const btnBuy = document.getElementById('btn-buy-now');
+
+        const baseAddUrl = "{{ route('cart.add', $product->id) }}";
+        const baseBuyUrl = "{{ route('cart.buyNow', $product->id) }}";
+
+        function updateUrls() {
+            let qty = parseInt(qtyInput.value);
+            if (isNaN(qty) || qty < 1) {
+                qty = 1;
+                qtyInput.value = 1;
+            }
+            btnAdd.href = `${baseAddUrl}?quantity=${qty}`;
+            btnBuy.href = `${baseBuyUrl}?quantity=${qty}`;
+        }
+
+        btnMinus.addEventListener('click', function() {
+            let currentQty = parseInt(qtyInput.value);
+            if (currentQty > 1) {
+                qtyInput.value = currentQty - 1;
+                updateUrls();
+            }
+        });
+
+        btnPlus.addEventListener('click', function() {
+            let currentQty = parseInt(qtyInput.value);
+            qtyInput.value = currentQty + 1;
+            updateUrls();
+        });
+
+        qtyInput.addEventListener('change', updateUrls);
+    });
+</script>
 @endsection

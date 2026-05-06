@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="table-container" style="max-width: 800px;">
-    <form action="{{ route('admin.slides.store') }}" method="POST">
+    <form action="{{ route('admin.slides.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div style="margin-bottom: 20px;">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Tiêu đề Slide *</label>
@@ -12,8 +12,8 @@
         </div>
 
         <div style="margin-bottom: 20px;">
-            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Link hình ảnh *</label>
-            <input type="text" name="image" value="{{ old('image') }}" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); outline: none;" placeholder="https://example.com/slide1.jpg" required>
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Hình ảnh *</label>
+            <input type="file" name="image" accept="image/*" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); outline: none;" required>
         </div>
 
         <div style="margin-bottom: 20px;">

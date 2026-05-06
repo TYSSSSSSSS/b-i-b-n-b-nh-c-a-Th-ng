@@ -24,13 +24,22 @@ class SlideController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'image' => 'required|string',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:10240',
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'link' => 'nullable|string',
         ]);
 
-        \App\Models\Slide::create($request->all());
+        $data = $request->all();
+        $data['status'] = $request->has('status');
+
+        if ($request->hasFile('image')) {
+            $imageName = time().'.'.$request->image->extension();
+            $request->image->move(public_path('assets/img/slides'), $imageName);
+            $data['image'] = 'assets/img/slides/' . $imageName;
+        }
+
+        \App\Models\Slide::create($data);
 
         return redirect()->route('admin.slides.index')->with('success', 'Thêm slide thành công!');
     }
@@ -43,7 +52,7 @@ class SlideController extends Controller
     public function update(Request $request, \App\Models\Slide $slide)
     {
         $request->validate([
-            'image' => 'required|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:10240',
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'link' => 'nullable|string',
@@ -51,6 +60,14 @@ class SlideController extends Controller
 
         $data = $request->all();
         $data['status'] = $request->has('status');
+
+        if ($request->hasFile('image')) {
+            $imageName = time().'.'.$request->image->extension();
+            $request->image->move(public_path('assets/img/slides'), $imageName);
+            $data['image'] = 'assets/img/slides/' . $imageName;
+        } else {
+            unset($data['image']);
+        }
 
         $slide->update($data);
 

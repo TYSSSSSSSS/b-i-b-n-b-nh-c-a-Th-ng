@@ -1,6 +1,6 @@
 @extends('layouts.oilshop')
 
-@section('title', 'Liên hệ - TYS OIL')
+@section('title', 'Liên hệ - TYS Bike')
 
 @section('content')
 <div class="container" style="margin-top: 50px; margin-bottom: 80px;">
@@ -8,7 +8,7 @@
         <div style="flex: 1;">
             <h2 style="font-weight: 800; font-size: 2.5rem; color: var(--secondary); margin-bottom: 20px;">Gửi thông tin <span>liên hệ</span></h2>
             <p style="color: var(--text-light); margin-bottom: 40px; line-height: 1.8;">
-                Bạn có thắc mắc về sản phẩm hoặc cần tư vấn kỹ thuật? Hãy gửi thông tin cho chúng tôi, đội ngũ kỹ thuật của TYS OIL sẽ phản hồi bạn sớm nhất có thể.
+                Bạn có thắc mắc về sản phẩm hoặc cần tư vấn kỹ thuật? Hãy gửi thông tin cho chúng tôi, đội ngũ kỹ thuật của TYS Bike sẽ phản hồi bạn sớm nhất có thể.
             </p>
 
             <div style="display: flex; flex-direction: column; gap: 20px;">

@@ -3,6 +3,20 @@
 @section('page_title', 'Quản lý đơn hàng')
 
 @section('content')
+<div style="margin-bottom: 20px; display: flex; justify-content: flex-end;">
+    <form action="{{ route('admin.orders.index') }}" method="GET" style="display: flex; gap: 10px; align-items: center;">
+        <label for="status" style="font-weight: 500;">Lọc theo:</label>
+        <select name="status" id="status" style="padding: 8px 15px; border-radius: 8px; border: 1px solid var(--border); font-family: var(--font-main); outline: none;">
+            <option value="">Tất cả trạng thái</option>
+            <option value="mới" {{ request('status') == 'mới' ? 'selected' : '' }}>Mới</option>
+            <option value="đang giao" {{ request('status') == 'đang giao' ? 'selected' : '' }}>Đang giao</option>
+            <option value="đã giao" {{ request('status') == 'đã giao' ? 'selected' : '' }}>Đã giao</option>
+            <option value="đã hủy" {{ request('status') == 'đã hủy' ? 'selected' : '' }}>Đã hủy</option>
+        </select>
+        <button type="submit" style="background: var(--primary); color: white; padding: 8px 15px; border-radius: 8px; border: none; cursor: pointer; font-family: var(--font-main); font-weight: 500;">Lọc</button>
+    </form>
+</div>
+
 <div class="table-container">
     <table>
         <thead>

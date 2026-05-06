@@ -1,6 +1,6 @@
 @extends('layouts.oilshop')
 
-@section('title', 'Thanh toán - TYS OIL')
+@section('title', 'Thanh toán - TYS Bike')
 
 @section('content')
 <div class="container" style="margin-top: 50px; margin-bottom: 80px;">
@@ -110,25 +110,88 @@
                             @php $final_total = $total; @endphp
                         @endif
 
+                        @php
+                            $shippingFee = ($final_total >= 500000) ? 0 : 30000;
+                            $final_total += $shippingFee;
+                        @endphp
+
                         <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
                             <span>Phí vận chuyển:</span>
-                            <span style="font-weight: 600;">Miễn phí</span>
+                            <span style="font-weight: 600;">{{ $shippingFee == 0 ? 'Miễn phí' : number_format($shippingFee) . ' đ' }}</span>
                         </div>
+                        @if($shippingFee > 0)
+                            <div style="font-size: 12px; color: var(--text-light); margin-top: -10px; margin-bottom: 15px; text-align: right;">
+                                (Miễn phí ship cho đơn từ 500.000 đ)
+                            </div>
+                        @endif
+
+                        @auth
+                        <div style="border-top: 1px dashed var(--border); padding-top: 15px; margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span style="font-size: 14px; font-weight: 600;"><i class="fa fa-star" style="color: #f59e0b;"></i> Dùng điểm tích lũy</span>
+                                <span style="font-size: 12px; color: var(--text-light);">Bạn có: <strong>{{ number_format(Auth::user()->loyalty_points) }}</strong> điểm</span>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="number" name="use_points" id="use_points" min="0" max="{{ Auth::user()->loyalty_points }}" placeholder="Nhập số điểm" style="flex: 1; padding: 8px; border: 1px solid var(--border); border-radius: 5px; outline: none; font-size: 13px;">
+                                <div style="font-size: 11px; color: var(--text-light); align-self: center;">1 điểm = 10 đ</div>
+                            </div>
+                            <div id="points-preview" style="font-size: 12px; color: #166534; margin-top: 5px; display: none;">
+                                Tiết kiệm được: <span id="points-discount-val">0</span> đ
+                            </div>
+                        </div>
+                        @endauth
                     </div>
                     
                     <div style="border-top: 1px solid var(--border); margin: 20px 0; padding-top: 20px; display: flex; justify-content: space-between;">
                         <span style="font-weight: 800; font-size: 18px;">TỔNG CỘNG:</span>
-                        <span style="font-weight: 800; font-size: 22px; color: var(--primary);">{{ number_format($final_total) }} đ</span>
+                        <span id="final-total-display" style="font-weight: 800; font-size: 22px; color: var(--primary);" data-base="{{ $final_total }}">{{ number_format($final_total) }} đ</span>
                     </div>
                     
                     <button type="submit" class="btn btn-primary" style="width: 100%; text-align: center; padding: 15px; font-size: 16px;">XÁC NHẬN ĐẶT HÀNG</button>
                     
                     <div style="margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 8px; font-size: 12px; color: var(--text-light); line-height: 1.5;">
-                        <i class="fa fa-info-circle"></i> Bằng cách đặt hàng, bạn đồng ý với các điều khoản dịch vụ và chính sách bảo mật của TYS OIL.
+                        <i class="fa fa-info-circle"></i> Bằng cách đặt hàng, bạn đồng ý với các điều khoản dịch vụ và chính sách bảo mật của TYS Bike.
                     </div>
                 </div>
             </div>
         </div>
     </form>
 </div>
+@endsection
+
+@section('js')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const usePointsInput = document.getElementById('use_points');
+        const pointsPreview = document.getElementById('points-preview');
+        const pointsDiscountVal = document.getElementById('points-discount-val');
+        
+        if (usePointsInput) {
+            const totalDisplay = document.getElementById('final-total-display');
+            const baseTotal = parseInt(totalDisplay.getAttribute('data-base'));
+
+            usePointsInput.addEventListener('input', function() {
+                let points = parseInt(this.value) || 0;
+                const maxPoints = parseInt(this.getAttribute('max'));
+                
+                if (points > maxPoints) {
+                    points = maxPoints;
+                    this.value = maxPoints;
+                }
+
+                if (points > 0) {
+                    pointsPreview.style.display = 'block';
+                    const discount = points * 10;
+                    pointsDiscountVal.textContent = discount.toLocaleString();
+                    
+                    const newTotal = Math.max(baseTotal - discount, baseTotal * 0.5);
+                    totalDisplay.textContent = newTotal.toLocaleString() + ' đ';
+                } else {
+                    pointsPreview.style.display = 'none';
+                    totalDisplay.textContent = baseTotal.toLocaleString() + ' đ';
+                }
+            });
+        }
+    });
+</script>
 @endsection

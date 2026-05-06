@@ -70,18 +70,34 @@
 
         <div class="table-container" style="margin-top: 30px;">
             <h3 style="margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Cập nhật trạng thái</h3>
+            
+            @if(session('error'))
+                <div style="padding: 10px; background-color: #fee2e2; color: #b91c1c; border-radius: 5px; margin-bottom: 15px;">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <form action="{{ route('admin.orders.update', $order->id) }}" method="POST">
                 @csrf
                 @method('PUT')
                 <div style="margin-bottom: 20px;">
-                    <select name="status" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); outline: none;" onchange="this.form.submit()">
-                        <option value="mới" {{ $order->status == 'mới' ? 'selected' : '' }}>Mới (Chưa xử lý)</option>
-                        <option value="đang giao" {{ $order->status == 'đang giao' ? 'selected' : '' }}>Đang vận chuyển</option>
-                        <option value="đã giao" {{ $order->status == 'đã giao' ? 'selected' : '' }}>Đã hoàn thành</option>
-                        <option value="đã hủy" {{ $order->status == 'đã hủy' ? 'selected' : '' }}>Đã hủy bỏ</option>
-                    </select>
+                    @if(in_array($order->status, ['đã giao', 'đã hủy']))
+                        <select style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); outline: none; background-color: #f1f5f9; cursor: not-allowed;" disabled>
+                            <option selected>{{ $order->status == 'đã giao' ? 'Đã hoàn thành' : 'Đã hủy bỏ' }}</option>
+                        </select>
+                        <p style="font-size: 13px; color: var(--danger); margin-top: 10px;"><i class="fa fa-lock"></i> Đơn hàng đã ở trạng thái cuối cùng, không thể thay đổi nữa.</p>
+                    @else
+                        <select name="status" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); outline: none;" onchange="this.form.submit()">
+                            @if($order->status == 'mới')
+                                <option value="mới" selected>Mới (Chưa xử lý)</option>
+                            @endif
+                            <option value="đang giao" {{ $order->status == 'đang giao' ? 'selected' : '' }}>Đang vận chuyển</option>
+                            <option value="đã giao">Đã hoàn thành</option>
+                            <option value="đã hủy">Đã hủy bỏ</option>
+                        </select>
+                        <p style="font-size: 12px; color: var(--text-light); margin-top: 10px;"><i class="fa fa-info-circle"></i> Khi thay đổi trạng thái, hệ thống sẽ tự động gửi email thông báo cho khách hàng.</p>
+                    @endif
                 </div>
-                <p style="font-size: 12px; color: var(--text-light);"><i class="fa fa-info-circle"></i> Khi thay đổi trạng thái, hệ thống sẽ tự động gửi email thông báo cho khách hàng.</p>
             </form>
         </div>
     </div>

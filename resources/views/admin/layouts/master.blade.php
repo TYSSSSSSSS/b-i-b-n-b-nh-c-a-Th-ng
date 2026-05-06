@@ -52,14 +52,23 @@
         <!-- Sidebar -->
         <div class="sidebar" style="width: 250px;">
             <div class="brand">
-                <i class="fa fa-cake"></i> CakeShop Admin
+                <i class="fa fa-motorcycle"></i> TYS Bike Admin
             </div>
             
             <a href="/" class="mb-4"><i class="fa fa-home"></i> Xem cửa hàng</a>
             
             <p class="text-uppercase text-muted px-3" style="font-size: 12px; font-weight: bold;">Quản Lý</p>
-            <a href="{{ route('admin.foods.index') }}" class="{{ request()->routeIs('admin.foods.*') ? 'active' : '' }}">
-                <i class="fa fa-cogs"></i> Sản phẩm
+            <a href="{{ route('admin.dashboard') }}" class="{{ request()->is('admin') ? 'active' : '' }}">
+                <i class="fa fa-chart-line"></i> Dashboard
+            </a>
+            <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
+                <i class="fa fa-box"></i> Sản phẩm
+            </a>
+            <a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
+                <i class="fa fa-list"></i> Loại sản phẩm
+            </a>
+            <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+                <i class="fa fa-shopping-cart"></i> Đơn hàng
             </a>
             <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                 <i class="fa fa-users"></i> Người dùng
